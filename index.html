@@ -134,7 +134,7 @@ let E=jl('eco.e',{});             /* minutes écoutées par domaine */
 let PLAYED=jl('eco.played',[]);   /* épisodes déjà joués */
 let MAX=+jl('eco.max',0)||0;      /* durée max en minutes, 0 = sans limite */
 let LVL=jl('eco.lvl','b');
-const ADV=/rust|typescript|kotlin|scala|haskell|clojure|elixir|kubernetes|k8s|webassembly|wasm|graphql|react|angular|svelte|microservice|serverless|llvm|monad|agentic|mcp|rag|quantiz|cuda|vulkan|terraform|zero[- ]?day|0-day|cve-/i;
+const ADV=/rust|typescript|kotlin|scala|haskell|clojure|elixir|kubernetes|k8s|webassembly|wasm|graphql|\breact\b|angular|svelte|microservice|serverless|llvm|monad|agentic|\bmcp\b|\brag\b|quantiz|cuda|vulkan|terraform|zero[- ]?day|0-day|cve-/i;
 let SPEED=+jl('eco.speed',1)||1;
 const EPS={};                      /* domaine -> épisodes */
 let NOW=null,QUEUE=[],HIST=[],acc=0,lastT=0,loadErr=0;
