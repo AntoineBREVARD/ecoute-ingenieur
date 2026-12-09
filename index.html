@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Écoute Ingénieur</title>
+<meta name="description" content="Lecteur audio à vinyle qui enchaîne podcasts et cours à écouter pendant le travail, selon ton programme d'études.">
+<meta name="theme-color" content="#0b0d10">
+<style>
+:root{--bg:#0b0d10;--s1:#14181e;--s2:#1c222a;--ink:#eef2f6;--mut:#93a0ae;--line:#27303a;--ac:#ff9f6e;
+--f:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:radial-gradient(120% 70% at 50% 0%,color-mix(in srgb,var(--ac) 22%,#0b0d10),#0b0d10 60%) fixed;color:var(--ink);font:16px/1.45 var(--f);min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.app{max-width:560px;margin:0 auto;display:grid;gap:18px}
+header{display:flex;justify-content:space-between;align-items:center}
+h1{font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin:0;color:var(--mut);font-weight:600}
+button{font:inherit;color:var(--ink);background:var(--s2);border:1px solid var(--line);border-radius:99px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible,summary:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.stage{position:relative;display:grid;place-items:center;padding:6px 0 0}
+.disc{position:relative;width:min(76vw,340px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,#0d0d0f 0 2px,#17171a 2px 4px);box-shadow:0 18px 50px rgba(0,0,0,.6),inset 0 0 0 6px #050506;animation:spin 3.6s linear infinite;animation-play-state:paused}
+.disc.on{animation-play-state:running}
+.disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 20deg,transparent 0 20%,rgba(255,255,255,.10) 28%,transparent 36% 70%,rgba(255,255,255,.08) 78%,transparent 86%)}
+.label{position:absolute;inset:32%;border-radius:50%;background:var(--ac) center/cover no-repeat;box-shadow:0 0 0 3px rgba(0,0,0,.45)}
+.label::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#0b0d10;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.arm{position:absolute;right:2%;top:-2%;width:46%;height:46%;transform-origin:88% 12%;transform:rotate(-18deg);transition:transform .8s ease}
+.arm.on{transform:rotate(6deg)}
+.meta{text-align:center;display:grid;gap:4px}
+.tag{display:inline-block;justify-self:center;font:600 12px var(--f);letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:99px;border:1px solid var(--ac);color:var(--ac)}
+.title{font-size:20px;font-weight:700;line-height:1.25;margin:2px 0 0}
+.show{color:var(--mut);font-size:14.5px}
+.why{color:var(--mut);font-size:13.5px}
+.bar{display:grid;gap:6px}
+input[type=range]{width:100%;accent-color:var(--ac);height:28px;background:transparent}
+.times{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ctl{display:flex;justify-content:center;align-items:center;gap:12px}
+.ctl button{width:52px;height:52px;padding:0;font-size:20px;display:grid;place-items:center}
+.ctl .play{width:72px;height:72px;font-size:28px;background:var(--ac);color:#0b0d10;border-color:var(--ac)}
+.ctl .sm{font-size:13px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.chips button{padding:6px 13px;font-size:14px}
+.chips button.on{background:var(--ac);color:#0b0d10;border-color:var(--ac)}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:0 0 10px;font-weight:600}
+.q{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.q li{display:grid;grid-template-columns:8px 1fr auto;gap:10px;align-items:center;font-size:14.5px}
+.q i{width:8px;height:34px;border-radius:4px}
+.q small{display:block;color:var(--mut);font-size:12.5px}
+.q .m{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;font-size:13.5px;padding:3px 0}
+.pb{height:6px;border-radius:9px;background:var(--line);overflow:hidden}
+.pb>b{display:block;height:100%}
+textarea{width:100%;min-height:70px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font:12.5px/1.4 ui-monospace,Consolas,monospace}
+.note{color:var(--mut);font-size:13px}
+.err{color:#ff9a8a;font-size:14px}
+details summary{cursor:pointer;color:var(--mut);font-size:13px}
+@media (prefers-reduced-motion:reduce){.disc{animation:none}.arm{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><h1>Écoute Ingénieur</h1><button id="btnProg" aria-expanded="false">Programme</button></header>
+
+<section class="stage" aria-label="Lecteur">
+  <div class="disc" id="disc"><div class="label" id="label"></div></div>
+  <svg class="arm" id="arm" viewBox="0 0 100 100" aria-hidden="true"><circle cx="88" cy="12" r="8" fill="#2a323c"/><circle cx="88" cy="12" r="3.5" fill="#6b7886"/><path d="M88 12 L40 78 L34 86" stroke="#aab4c0" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="28" y="84" width="10" height="6" rx="1.5" transform="rotate(-35 33 87)" fill="#d4dbe3"/></svg>
+</section>
+
+<section class="meta" aria-live="polite">
+  <span class="tag" id="tag">Prêt</span>
+  <p class="title" id="title">Appuie sur lecture</p>
+  <span class="show" id="show">Le programme choisit pour toi, dans l'ordre de tes modules.</span>
+  <span class="why" id="why"></span>
+</section>
+
+<section class="bar">
+  <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+  <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+</section>
+
+<section class="ctl">
+  <button id="bPrev" aria-label="Précédent">⏮</button>
+  <button id="bBack" class="sm" aria-label="Reculer de 15 secondes">−15</button>
+  <button id="bPlay" class="play" aria-label="Lecture">▶</button>
+  <button id="bFwd" class="sm" aria-label="Avancer de 15 secondes">+15</button>
+  <button id="bNext" aria-label="Suivant">⏭</button>
+</section>
+
+<section class="chips" aria-label="Réglages">
+  <span class="note" style="align-self:center">Durée max</span>
+  <span id="chipsMax" class="chips"></span>
+  <button id="bSpeed" aria-label="Vitesse de lecture">1×</button>
+</section>
+
+<p class="err" id="err" role="alert"></p>
+
+<section class="card"><h2>À suivre</h2><ol class="q" id="queue"><li class="note">Chargement du programme…</li></ol></section>
+
+<section class="card" id="prog" hidden>
+  <h2>Programme et répartition</h2>
+  <div id="rows"></div>
+  <p class="note" style="margin:10px 0 6px">Colle ici le code copié depuis le fil directeur (bouton « Copier le code du lecteur audio ») pour que l'écoute suive ton planning, tes modules terminés et tes poids.</p>
+  <textarea id="code" placeholder="Code de synchronisation" aria-label="Code de synchronisation"></textarea>
+  <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button id="bSync">Appliquer</button><button id="bDef">Valeurs par défaut</button><button id="bClear">Effacer l'historique d'écoute</button></div>
+  <p class="note" id="syncMsg" style="margin-top:8px"></p>
+</section>
+
+<p class="note" style="text-align:center">Podcasts publics, diffusés depuis leurs hébergeurs d'origine. Rien n'est enregistré hors de cet appareil.</p>
+</div>
+<audio id="au" preload="none"></audio>
+
+<script>
+/* Domaines, flux (identifiants Apple Podcasts) et modules [nom, heures, essentiel, mots-clés]. Même ordre que le fil directeur. */
+const D={
+toeic:{n:'TOEIC',c:'#ff9f6e',feeds:[262026947,262026989,527237888],mods:[
+['Test de départ et diagnostic',3,1,'english|learn|level'],['Grammaire essentielle',20,1,'grammar|tense|verb|preposition|article'],['Vocabulaire professionnel',20,1,'vocabulary|words|phrase|idiom|expression|business'],['Écoute, parties 1 et 2',15,1,'everyday|restaurant|shopping|travel|food|photo'],['Écoute, parties 3 et 4',25,1,'work|office|meeting|job|boss|presentation|call'],['Lecture, parties 5 et 6',25,1,'grammar|meaning|word|spell'],['Lecture, partie 7',25,1,'email|report|article|news|read|company'],['Tests blancs complets (4)',10,1,'test|exam'],['Révisions ciblées sur les erreurs',15,1,'']]},
+cyber:{n:'Cybersécurité',c:'#93a0ff',feeds:[1296350485,1108965516,304863991],mods:[
+['Poser le cadre',6,1,'ethic|legal|éthique|loi|hacker|career|carrière'],['Méthodologie CTF',8,1,'ctf|methodolog|méthodolog|capture the flag'],['Linux et ligne de commande',15,1,'linux|unix|shell|command|bash'],['Réseau et protocoles',15,1,'network|tcp|dns|protocol|réseau|wifi|vpn'],['Web : HTTP et côté client',12,1,'http|browser|navigateur|cookie|javascript|web'],['Web : injections et contrôle d’accès',25,1,'injection|xss|owasp|sql|authent|access control|web app'],['Reconnaissance, énumération, premières machines',30,1,'recon|nmap|enumerat|pentest|penetration|red team|test d.intrusion'],['Cryptographie, hachage, encodage',15,1,'crypto|hash|encrypt|chiffr|cipher|tls|password|mot de passe'],['Forensic et stéganographie',15,0,'forensic|steganograph|incident|investigat|enquête'],['OSINT et reconnaissance passive',10,0,'osint|open source intelligence|social engineering|ingénierie sociale'],['Rétro-ingénierie et binaires',30,0,'reverse|malware|binary|rétro|exploit|firmware'],['Élévation de privilèges',20,1,'privilege|escalat|root|sudo|élévation|exploit'],['Active Directory',25,1,'active directory|kerberos|windows|ntlm|domain controller|annuaire|ad ']]},
+cj:{n:'C et Java',c:'#5cc0ee',feeds:[312239675,120906714,968703120],mods:[
+['Environnement et méthode',6,1,'tool|outil|git|ide|setup|workflow|méthode'],['C : bases du langage',25,1,'c programming|c language|langage c|c\\+\\+|language design|syntax'],['C : pointeurs et mémoire',25,1,'pointer|memory|mémoire|pointeur|allocation|garbage|ownership'],['C : structures, fichiers, code modulaire',25,1,'struct|file|modular|header|build|make|cmake|module'],['C : fiabilité, débogage, sécurité',20,0,'bug|debug|safe|security|rust|sanitiz|fuzz|test|fiabil|sécurité|undefined'],['Java : bases et programmation objet',30,1,'java|object|class|oop|objet|jvm|kotlin'],['Java : collections, exceptions, flux',25,1,'collection|exception|stream|jdk|api|java'],['Java : outillage et qualité',15,1,'maven|gradle|junit|build|ci|quality|qualité|outil|test'],['Concurrence et réseau',25,0,'concurren|thread|network|async|socket|réseau|parallel|loom'],['Algorithmes et comparaison C / Java',25,0,'algorithm|complexity|performance|sort|benchmark|algo'],['Projet de synthèse',30,1,'project|architecture|design|projet|software|logiciel']]},
+ds:{n:'Science des données',c:'#5fd4cc',feeds:[890348705,941219323,1406537385],mods:[
+['Cadre, outils et éthique',6,1,'ethic|privacy|bias|career|data science'],['Python pour les données',25,1,'python|jupyter|notebook|tool'],['Mathématiques utiles',40,1,'math|statistic|probab|linear algebra|calculus|bayes|entropy'],['Manipuler les données avec pandas',25,1,'pandas|data cleaning|wrangl|dataframe|messy|feature'],['Explorer et visualiser',20,1,'visuali|explor|plot|chart|analysis'],['SQL et bases de données',20,1,'sql|database|query|postgres|data warehouse'],['Apprentissage supervisé',35,1,'supervised|regression|classif|random forest|prediction|model|tree'],['Évaluer et fiabiliser un modèle',25,1,'evaluat|validation|overfit|metric|leakage|accuracy|fairness|test'],['Non supervisé et séries temporelles',25,0,'cluster|unsupervised|time series|forecast|anomaly'],['Apprentissage profond et modèles de langage',40,0,'neural|deep learning|llm|language model|transformer|gpt|token|attention'],['Projet complet et mise en production légère',35,1,'project|production|deploy|mlops|pipeline|case study']]},
+el:{n:'Électronique',c:'#f0c15a',feeds:[386547290,649204115],mods:[
+['Grandeurs de base et sécurité',10,1,'voltage|current|resist|safety|ohm|basic|beginner'],['Circuits en courant continu',20,1,'circuit|dc|kirchhoff|battery|power'],['Condensateurs, bobines, régimes variables',25,1,'capacitor|inductor|filter|impedance|frequency|ac '],['Semi-conducteurs : diodes et transistors',25,1,'diode|transistor|mosfet|semiconductor|led'],['Analogique : amplificateurs, filtres, alimentations',30,0,'op.?amp|amplifier|analog|regulator|power supply|switching|noise'],['Électronique numérique',30,1,'digital|logic|fpga|gate|counter|binary|clock'],['Microcontrôleurs',35,1,'microcontroller|mcu|arduino|firmware|stm32|esp32|interrupt|embedded|rtos|sensor'],['Mesures, CAO et fabrication',25,0,'oscilloscope|measure|multimeter|pcb|kicad|solder|layout|test equipment|manufactur'],['Projet de synthèse et lien avec la sécurité',30,1,'project|build|product|security|iot|design']]}
+};
+const DEF={hpw:7,ess:true,w:{toeic:40,cyber:15,cj:20,ds:5,el:20},done:{},log:{}};
+const KEYS=Object.keys(D);
+const $=id=>document.getElementById(id);
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const jl=(k,d)=>{try{const s=st.get(k);return s?JSON.parse(s):d}catch(e){return d}};
+let P=Object.assign({},DEF,jl('eco.plan',{}));P.w=Object.assign({},DEF.w,P.w||{});
+let E=jl('eco.e',{});             /* minutes écoutées par domaine */
+let PLAYED=jl('eco.played',[]);   /* épisodes déjà joués */
+let MAX=+jl('eco.max',0)||0;      /* durée max en minutes, 0 = sans limite */
+let SPEED=+jl('eco.speed',1)||1;
+const EPS={};                      /* domaine -> épisodes */
+let NOW=null,QUEUE=[],HIST=[],acc=0,lastT=0,loadErr=0;
+const au=$('au');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+
+/* Flux : API de recherche d'Apple Podcasts (accès libre, sans clé), mise en cache 12 h. */
+async function loadFeed(id){
+  const ck='eco.c.'+id,c=jl(ck,null);
+  if(c&&Date.now()-c.t<432e5&&c.e&&c.e.length)return c.e;
+  const r=await fetch('https://itunes.apple.com/lookup?id='+id+'&media=podcast&entity=podcastEpisode&limit=100');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json();
+  const e=j.results.filter(x=>x.kind==='podcast-episode'&&x.episodeUrl&&x.trackTimeMillis>=120000).map(x=>({
+    id:String(x.trackId),t:x.trackName,u:x.episodeUrl,m:Math.round(x.trackTimeMillis/60000),
+    d:String(x.shortDescription||x.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,420),
+    a:x.artworkUrl600||x.artworkUrl160||'',s:x.collectionName||''}));
+  st.set(ck,JSON.stringify({t:Date.now(),e}));
+  return e;
+}
+async function loadAll(){
+  loadErr=0;
+  await Promise.all(KEYS.map(async k=>{
+    const all=await Promise.all(D[k].feeds.map(id=>loadFeed(id).catch(()=>{loadErr++;return[]})));
+    EPS[k]=[];const mx=Math.max(...all.map(a=>a.length),0);
+    for(let i=0;i<mx;i++)all.forEach(a=>{if(a[i])EPS[k].push(a[i])}); /* alternance entre émissions */
+  }));
+  if(loadErr)$('err').textContent='Certains flux n’ont pas répondu ('+loadErr+'). Vérifie ta connexion puis recharge.';else $('err').textContent='';
+}
+
+/* Programme : domaine le plus en retard sur sa part, puis épisode qui colle au module en cours. */
+const share=k=>{const sw=KEYS.reduce((a,x)=>a+(+P.w[x]||0),0)||1;return (+P.w[k]||0)/sw};
+function domMin(k){let s=E[k]||0;const re=new RegExp('^'+k+'\\d+$');for(const x in P.log)if(re.test(x))s+=P.log[x];return s}
+function curMod(k){const m=D[k].mods;for(let i=0;i<m.length;i++){if(P.ess&&!m[i][2])continue;if(P.done[k+i])continue;return {i,n:m[i][0],kw:m[i][3]}}return null}
+function bestEp(k,mod,used,max){
+  const re=mod.kw?new RegExp(mod.kw,'i'):null;
+  let c=(EPS[k]||[]).map((e,i)=>({e,s:(re&&re.test(e.t+' '+e.d)?10:0)-i*0.02})).filter(x=>!used.has(x.e.id));
+  const ok=max?c.filter(x=>x.e.m<=max):c;
+  const pool=ok.length?ok:c.sort((a,b)=>a.e.m-b.e.m).slice(0,5);
+  pool.sort((a,b)=>b.s-a.s);
+  return pool.length?pool[0].e:null;
+}
+function plan(n,prev){
+  const used=new Set(PLAYED);if(NOW)used.add(NOW.ep.id);QUEUE.forEach(q=>used.add(q.ep.id));
+  const v={};KEYS.forEach(k=>v[k]=domMin(k));
+  QUEUE.forEach(q=>v[q.k]+=q.ep.m);if(NOW)v[NOW.k]+=NOW.ep.m;
+  let last=QUEUE.length?QUEUE[QUEUE.length-1].k:(NOW?NOW.k:prev);
+  const out=[];
+  for(let n2=0;n2<n;n2++){
+    const tot=KEYS.reduce((a,k)=>a+v[k],0)||1;
+    const cand=KEYS.filter(k=>share(k)>0&&curMod(k)&&(EPS[k]||[]).length).map(k=>({k,s:share(k)-v[k]/tot-(k===last?0.06:0)})).sort((a,b)=>b.s-a.s);
+    let done=false;
+    for(const c of cand){const mod=curMod(c.k),ep=bestEp(c.k,mod,used,MAX);if(!ep)continue;
+      out.push({k:c.k,mod,ep,hit:!!(mod.kw&&new RegExp(mod.kw,'i').test(ep.t+' '+ep.d))});used.add(ep.id);v[c.k]+=ep.m;last=c.k;done=true;break}
+    if(!done)break;
+  }
+  return out;
+}
+function refill(){QUEUE=QUEUE.concat(plan(6-QUEUE.length,NOW&&NOW.k));renderQueue()}
+
+/* Lecture */
+function setAccent(c){document.documentElement.style.setProperty('--ac',c)}
+function show(){
+  if(!NOW){return}
+  const d=D[NOW.k],ep=NOW.ep;setAccent(d.c);
+  $('tag').textContent=d.n;$('title').textContent=ep.t;$('show').textContent=ep.s;
+  $('why').textContent='Module en cours : '+NOW.mod.n+(NOW.hit?' · épisode en rapport':'');
+  $('label').style.backgroundImage=ep.a?'url("'+ep.a+'")':'none';
+  document.title=ep.t+' · Écoute Ingénieur';
+  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:ep.t,artist:ep.s,album:d.n,artwork:ep.a?[{src:ep.a,sizes:'600x600'}]:[]})}catch(e){}}
+}
+function flush(){const m=acc/60;if(m>=0.1&&NOW){E[NOW.k]=(E[NOW.k]||0)+m;st.set('eco.e',JSON.stringify(E))}acc=0}
+function startNext(auto){
+  flush();
+  if(NOW){HIST.push(NOW);PLAYED.push(NOW.ep.id);PLAYED=PLAYED.slice(-400);st.set('eco.played',JSON.stringify(PLAYED))}
+  if(!QUEUE.length)QUEUE=plan(6,NOW&&NOW.k);
+  NOW=QUEUE.shift();
+  if(!NOW){$('err').textContent='Aucun épisode disponible. Vérifie ta connexion ou élargis la durée max.';return}
+  refill();show();
+  au.src=NOW.ep.u;au.playbackRate=SPEED;lastT=0;
+  au.play().catch(()=>{$('err').textContent='Lecture bloquée : touche ▶ pour démarrer.';sync()});
+}
+function toggle(){
+  if(!NOW){startNext();return}
+  if(au.paused)au.play().catch(()=>{});else au.pause();
+}
+function sync(){
+  const on=!au.paused&&!au.ended;
+  $('disc').classList.toggle('on',on);$('arm').classList.toggle('on',on);
+  $('bPlay').textContent=on?'⏸':'▶';$('bPlay').setAttribute('aria-label',on?'Pause':'Lecture');
+}
+au.addEventListener('play',sync);au.addEventListener('pause',sync);
+au.addEventListener('playing',()=>{$('err').textContent='';sync()});
+au.addEventListener('ended',()=>startNext(true));
+au.addEventListener('error',()=>{if(NOW){$('err').textContent='Épisode illisible, passage au suivant.';setTimeout(()=>startNext(true),1200)}});
+au.addEventListener('timeupdate',()=>{
+  const t=au.currentTime,d=au.duration||0;
+  if(!au.paused&&t>lastT&&t-lastT<2)acc+=t-lastT;lastT=t;
+  if(acc>=30){flush();renderRows()}
+  if(!seeking){$('seek').value=d?Math.round(t/d*1000):0}
+  $('tCur').textContent=fmt(t);$('tDur').textContent=fmt(d);
+  if('mediaSession' in navigator&&d&&isFinite(d)){try{navigator.mediaSession.setPositionState({duration:d,position:t,playbackRate:au.playbackRate})}catch(e){}}
+});
+let seeking=false;
+$('seek').addEventListener('input',()=>{seeking=true;const d=au.duration||0;$('tCur').textContent=fmt($('seek').value/1000*d)});
+$('seek').addEventListener('change',()=>{const d=au.duration||0;if(d)au.currentTime=$('seek').value/1000*d;seeking=false});
+$('bPlay').onclick=toggle;
+$('bNext').onclick=()=>startNext();
+$('bPrev').onclick=()=>{if(au.currentTime>5||!HIST.length){au.currentTime=0;return}
+  flush();const p=HIST.pop();if(NOW)QUEUE.unshift(NOW);NOW=p;show();au.src=p.ep.u;au.playbackRate=SPEED;au.play().catch(()=>{});renderQueue()};
+$('bBack').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15)};
+$('bFwd').onclick=()=>{au.currentTime=Math.min(au.duration||1e9,au.currentTime+15)};
+const SP=[1,1.25,1.5,1.75,2,0.85];
+$('bSpeed').onclick=()=>{SPEED=SP[(SP.indexOf(SPEED)+1)%SP.length];au.playbackRate=SPEED;st.set('eco.speed',SPEED);$('bSpeed').textContent=SPEED+'×'};
+if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
+  h('play',()=>au.play());h('pause',()=>au.pause());h('nexttrack',()=>startNext());h('seekbackward',()=>{au.currentTime-=15});h('seekforward',()=>{au.currentTime+=15});}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'){e.preventDefault();toggle()}else if(e.code==='ArrowRight')$('bFwd').click();else if(e.code==='ArrowLeft')$('bBack').click()});
+
+/* Interface */
+function renderMax(){
+  $('chipsMax').innerHTML=[[10,'10 min'],[25,'25 min'],[45,'45 min'],[0,'Libre']].map(([m,l])=>`<button data-m="${m}" class="${m===MAX?'on':''}">${l}</button>`).join('');
+}
+$('chipsMax').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAX=+b.dataset.m;st.set('eco.max',MAX);renderMax();QUEUE=[];refill()});
+function renderQueue(){
+  $('queue').innerHTML=QUEUE.length?QUEUE.map(q=>`<li><i style="background:${D[q.k].c}"></i><span>${esc(q.ep.t)}<small>${esc(D[q.k].n)} · ${esc(q.mod.n)}${q.hit?' · en rapport':''}</small></span><span class="m">${q.ep.m} min</span></li>`).join(''):'<li class="note">Rien en attente : élargis la durée max ou règle les poids.</li>';
+}
+function renderRows(){
+  const tot=KEYS.reduce((a,k)=>a+domMin(k),0)||1;
+  $('rows').innerHTML=KEYS.map(k=>{const p=Math.round(share(k)*100),r=Math.round(domMin(k)/tot*100),m=curMod(k);
+    return `<div class="row"><span style="color:${D[k].c}">${esc(D[k].n)}</span><span class="pb" title="réel ${r} % / visé ${p} %"><b style="width:${Math.min(100,r)}%;background:${D[k].c}"></b></span><span class="note">${r} % / ${p} %</span></div><div class="note" style="margin:-2px 0 6px 98px;font-size:12px">${m?'Module : '+esc(m.n):'Domaine terminé'}</div>`}).join('');
+}
+$('btnProg').onclick=()=>{const h=$('prog').hidden;$('prog').hidden=!h;$('btnProg').setAttribute('aria-expanded',String(h));if(h)renderRows()};
+$('bSync').onclick=()=>{
+  try{
+    const j=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));
+    if(!j||j.v!==1||!j.w)throw 0;
+    P={hpw:+j.hpw||7,ess:!!j.ess,w:Object.assign({},DEF.w,j.w),done:j.done||{},log:j.log||{}};
+    st.set('eco.plan',JSON.stringify(P));$('syncMsg').textContent='Programme appliqué.';$('code').value='';
+    QUEUE=[];refill();renderRows();
+  }catch(e){$('syncMsg').textContent='Code illisible : recopie-le depuis le fil directeur.'}
+};
+$('bDef').onclick=()=>{P=JSON.parse(JSON.stringify(DEF));st.set('eco.plan',JSON.stringify(P));QUEUE=[];refill();renderRows();$('syncMsg').textContent='Valeurs par défaut rétablies.'};
+$('bClear').onclick=()=>{E={};PLAYED=[];st.set('eco.e','{}');st.set('eco.played','[]');QUEUE=[];refill();renderRows();$('syncMsg').textContent='Historique effacé.'};
+
+(async()=>{
+  renderMax();$('bSpeed').textContent=SPEED+'×';
+  try{await loadAll()}catch(e){$('err').textContent='Chargement impossible : '+e.message}
+  QUEUE=plan(6,null);renderQueue();renderRows();
+  if(QUEUE.length){const f=QUEUE[0];$('tag').textContent=D[f.k].n;$('title').textContent='Prêt : '+f.ep.t;$('show').textContent='Appuie sur ▶ : l’enchaînement est automatique.';$('why').textContent='Module en cours : '+f.mod.n;setAccent(D[f.k].c)}
+})();
+</script>
+</body>
+</html>
