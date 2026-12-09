@@ -90,7 +90,7 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 <section class="chips" aria-label="Réglages">
   <span class="note" style="align-self:center">Durée max</span>
   <span id="chipsMax" class="chips"></span>
-  <button id="bSpeed" aria-label="Vitesse de lecture">1×</button>
+  <button id="bLvl" aria-label="Niveau des épisodes">Débutant</button><button id="bSpeed" aria-label="Vitesse de lecture">1×</button>
 </section>
 
 <p class="err" id="err" role="alert"></p>
@@ -115,11 +115,11 @@ details summary{cursor:pointer;color:var(--mut);font-size:13px}
 const D={
 toeic:{n:'TOEIC',c:'#ff9f6e',feeds:[262026947,262026989,527237888],mods:[
 ['Test de départ et diagnostic',3,1,'english|learn|level'],['Grammaire essentielle',20,1,'grammar|tense|verb|preposition|article'],['Vocabulaire professionnel',20,1,'vocabulary|words|phrase|idiom|expression|business'],['Écoute, parties 1 et 2',15,1,'everyday|restaurant|shopping|travel|food|photo'],['Écoute, parties 3 et 4',25,1,'work|office|meeting|job|boss|presentation|call'],['Lecture, parties 5 et 6',25,1,'grammar|meaning|word|spell'],['Lecture, partie 7',25,1,'email|report|article|news|read|company'],['Tests blancs complets (4)',10,1,'test|exam'],['Révisions ciblées sur les erreurs',15,1,'']]},
-cyber:{n:'Cybersécurité',c:'#93a0ff',feeds:[1296350485,1108965516,304863991],mods:[
+cyber:{n:'Cybersécurité',c:'#93a0ff',feeds:[1296350485,1108965516,304863991,1195001633],adv:[1252417787],mods:[
 ['Poser le cadre',6,1,'ethic|legal|éthique|loi|hacker|career|carrière'],['Méthodologie CTF',8,1,'ctf|methodolog|méthodolog|capture the flag'],['Linux et ligne de commande',15,1,'linux|unix|shell|command|bash'],['Réseau et protocoles',15,1,'network|tcp|dns|protocol|réseau|wifi|vpn'],['Web : HTTP et côté client',12,1,'http|browser|navigateur|cookie|javascript|web'],['Web : injections et contrôle d’accès',25,1,'injection|xss|owasp|sql|authent|access control|web app'],['Reconnaissance, énumération, premières machines',30,1,'recon|nmap|enumerat|pentest|penetration|red team|test d.intrusion'],['Cryptographie, hachage, encodage',15,1,'crypto|hash|encrypt|chiffr|cipher|tls|password|mot de passe'],['Forensic et stéganographie',15,0,'forensic|steganograph|incident|investigat|enquête'],['OSINT et reconnaissance passive',10,0,'osint|open source intelligence|social engineering|ingénierie sociale'],['Rétro-ingénierie et binaires',30,0,'reverse|malware|binary|rétro|exploit|firmware'],['Élévation de privilèges',20,1,'privilege|escalat|root|sudo|élévation|exploit'],['Active Directory',25,1,'active directory|kerberos|windows|ntlm|domain controller|annuaire|ad ']]},
-cj:{n:'C et Java',c:'#5cc0ee',feeds:[312239675,120906714,968703120],mods:[
+cj:{n:'C et Java',c:'#5cc0ee',feeds:[919219256,1319947289,1106620664],adv:[312239675,120906714,968703120],mods:[
 ['Environnement et méthode',6,1,'tool|outil|git|ide|setup|workflow|méthode'],['C : bases du langage',25,1,'c programming|c language|langage c|c\\+\\+|language design|syntax'],['C : pointeurs et mémoire',25,1,'pointer|memory|mémoire|pointeur|allocation|garbage|ownership'],['C : structures, fichiers, code modulaire',25,1,'struct|file|modular|header|build|make|cmake|module'],['C : fiabilité, débogage, sécurité',20,0,'bug|debug|safe|security|rust|sanitiz|fuzz|test|fiabil|sécurité|undefined'],['Java : bases et programmation objet',30,1,'java|object|class|oop|objet|jvm|kotlin'],['Java : collections, exceptions, flux',25,1,'collection|exception|stream|jdk|api|java'],['Java : outillage et qualité',15,1,'maven|gradle|junit|build|ci|quality|qualité|outil|test'],['Concurrence et réseau',25,0,'concurren|thread|network|async|socket|réseau|parallel|loom'],['Algorithmes et comparaison C / Java',25,0,'algorithm|complexity|performance|sort|benchmark|algo'],['Projet de synthèse',30,1,'project|architecture|design|projet|software|logiciel']]},
-ds:{n:'Science des données',c:'#5fd4cc',feeds:[890348705,941219323,1406537385],mods:[
+ds:{n:'Science des données',c:'#5fd4cc',feeds:[890348705,941219323],adv:[1406537385],mods:[
 ['Cadre, outils et éthique',6,1,'ethic|privacy|bias|career|data science'],['Python pour les données',25,1,'python|jupyter|notebook|tool'],['Mathématiques utiles',40,1,'math|statistic|probab|linear algebra|calculus|bayes|entropy'],['Manipuler les données avec pandas',25,1,'pandas|data cleaning|wrangl|dataframe|messy|feature'],['Explorer et visualiser',20,1,'visuali|explor|plot|chart|analysis'],['SQL et bases de données',20,1,'sql|database|query|postgres|data warehouse'],['Apprentissage supervisé',35,1,'supervised|regression|classif|random forest|prediction|model|tree'],['Évaluer et fiabiliser un modèle',25,1,'evaluat|validation|overfit|metric|leakage|accuracy|fairness|test'],['Non supervisé et séries temporelles',25,0,'cluster|unsupervised|time series|forecast|anomaly'],['Apprentissage profond et modèles de langage',40,0,'neural|deep learning|llm|language model|transformer|gpt|token|attention'],['Projet complet et mise en production légère',35,1,'project|production|deploy|mlops|pipeline|case study']]},
 el:{n:'Électronique',c:'#f0c15a',feeds:[386547290,649204115],mods:[
 ['Grandeurs de base et sécurité',10,1,'voltage|current|resist|safety|ohm|basic|beginner'],['Circuits en courant continu',20,1,'circuit|dc|kirchhoff|battery|power'],['Condensateurs, bobines, régimes variables',25,1,'capacitor|inductor|filter|impedance|frequency|ac '],['Semi-conducteurs : diodes et transistors',25,1,'diode|transistor|mosfet|semiconductor|led'],['Analogique : amplificateurs, filtres, alimentations',30,0,'op.?amp|amplifier|analog|regulator|power supply|switching|noise'],['Électronique numérique',30,1,'digital|logic|fpga|gate|counter|binary|clock'],['Microcontrôleurs',35,1,'microcontroller|mcu|arduino|firmware|stm32|esp32|interrupt|embedded|rtos|sensor'],['Mesures, CAO et fabrication',25,0,'oscilloscope|measure|multimeter|pcb|kicad|solder|layout|test equipment|manufactur'],['Projet de synthèse et lien avec la sécurité',30,1,'project|build|product|security|iot|design']]}
@@ -133,6 +133,8 @@ let P=Object.assign({},DEF,jl('eco.plan',{}));P.w=Object.assign({},DEF.w,P.w||{}
 let E=jl('eco.e',{});             /* minutes écoutées par domaine */
 let PLAYED=jl('eco.played',[]);   /* épisodes déjà joués */
 let MAX=+jl('eco.max',0)||0;      /* durée max en minutes, 0 = sans limite */
+let LVL=jl('eco.lvl','b');
+const ADV=/rust|typescript|kotlin|scala|haskell|clojure|elixir|kubernetes|k8s|webassembly|wasm|graphql|react|angular|svelte|microservice|serverless|llvm|monad|agentic|mcp|rag|quantiz|cuda|vulkan|terraform|zero[- ]?day|0-day|cve-/i;
 let SPEED=+jl('eco.speed',1)||1;
 const EPS={};                      /* domaine -> épisodes */
 let NOW=null,QUEUE=[],HIST=[],acc=0,lastT=0,loadErr=0;
@@ -157,7 +159,7 @@ async function loadFeed(id){
 async function loadAll(){
   loadErr=0;
   await Promise.all(KEYS.map(async k=>{
-    const all=await Promise.all(D[k].feeds.map(id=>loadFeed(id).catch(()=>{loadErr++;return[]})));
+    const all=await Promise.all(D[k].feeds.concat(LVL==='a'?(D[k].adv||[]):[]).map(id=>loadFeed(id).then(a=>LVL==='b'?a.filter(e=>!ADV.test(e.t+' '+e.d)):a).catch(()=>{loadErr++;return[]})));
     EPS[k]=[];const mx=Math.max(...all.map(a=>a.length),0);
     for(let i=0;i<mx;i++)all.forEach(a=>{if(a[i])EPS[k].push(a[i])}); /* alternance entre émissions */
   }));
@@ -247,6 +249,7 @@ $('bPrev').onclick=()=>{if(au.currentTime>5||!HIST.length){au.currentTime=0;retu
 $('bBack').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15)};
 $('bFwd').onclick=()=>{au.currentTime=Math.min(au.duration||1e9,au.currentTime+15)};
 const SP=[1,1.25,1.5,1.75,2,0.85];
+$('bLvl').onclick=async()=>{LVL=LVL==='b'?'a':'b';st.set('eco.lvl',JSON.stringify(LVL));$('bLvl').textContent=LVL==='b'?'Débutant':'Tous niveaux';await loadAll();QUEUE=[];refill();renderRows()};
 $('bSpeed').onclick=()=>{SPEED=SP[(SP.indexOf(SPEED)+1)%SP.length];au.playbackRate=SPEED;st.set('eco.speed',SPEED);$('bSpeed').textContent=SPEED+'×'};
 if('mediaSession' in navigator){const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch(e){}};
   h('play',()=>au.play());h('pause',()=>au.pause());h('nexttrack',()=>startNext());h('seekbackward',()=>{au.currentTime-=15});h('seekforward',()=>{au.currentTime+=15});}
@@ -280,7 +283,7 @@ $('bDef').onclick=()=>{P=JSON.parse(JSON.stringify(DEF));st.set('eco.plan',JSON.
 $('bClear').onclick=()=>{E={};PLAYED=[];st.set('eco.e','{}');st.set('eco.played','[]');QUEUE=[];refill();renderRows();$('syncMsg').textContent='Historique effacé.'};
 
 (async()=>{
-  renderMax();$('bSpeed').textContent=SPEED+'×';
+  renderMax();$('bLvl').textContent=LVL==='b'?'Débutant':'Tous niveaux';$('bSpeed').textContent=SPEED+'×';
   try{await loadAll()}catch(e){$('err').textContent='Chargement impossible : '+e.message}
   QUEUE=plan(6,null);renderQueue();renderRows();
   if(QUEUE.length){const f=QUEUE[0];$('tag').textContent=D[f.k].n;$('title').textContent='Prêt : '+f.ep.t;$('show').textContent='Appuie sur ▶ : l’enchaînement est automatique.';$('why').textContent='Module en cours : '+f.mod.n;setAccent(D[f.k].c)}
