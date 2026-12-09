@@ -142,13 +142,13 @@ const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(
 
 /* Flux : API de recherche d'Apple Podcasts (accès libre, sans clé), mise en cache 12 h. */
 async function loadFeed(id){
-  const ck='eco.c.'+id,c=jl(ck,null);
+  const ck='eco.c2.'+id,c=jl(ck,null);
   if(c&&Date.now()-c.t<432e5&&c.e&&c.e.length)return c.e;
   const r=await fetch('https://itunes.apple.com/lookup?id='+id+'&media=podcast&entity=podcastEpisode&limit=100');
   if(!r.ok)throw new Error('HTTP '+r.status);
   const j=await r.json();
   const e=j.results.filter(x=>x.kind==='podcast-episode'&&x.episodeUrl&&x.trackTimeMillis>=120000).map(x=>({
-    id:String(x.trackId),t:x.trackName,u:x.episodeUrl,m:Math.round(x.trackTimeMillis/60000),
+    id:String(x.trackId),t:x.trackName,u:x.episodeUrl.replace(/^http:/,'https:'),m:Math.round(x.trackTimeMillis/60000),
     d:String(x.shortDescription||x.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').slice(0,420),
     a:x.artworkUrl600||x.artworkUrl160||'',s:x.collectionName||''}));
   st.set(ck,JSON.stringify({t:Date.now(),e}));
